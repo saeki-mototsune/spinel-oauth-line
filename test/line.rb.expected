@@ -1,0 +1,5 @@
+ok   the authorize URL
+ok   the token request, and the ID token sent to be verified
+ok   a profile's address is never taken as verified, and may be missing
+ok   an ID token LINE refuses, or does not send, stops the sign-in
+4 tests, 17 assertions, 0 failures
