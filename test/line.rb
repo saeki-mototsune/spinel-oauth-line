@@ -31,11 +31,12 @@ SpinelOauthTest.test "the authorize URL" do
   attempt = SpinelOauth::Attempt.new("line", "st", "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk", "", NOW)
   assert_equal(
     "https://access.line.me/oauth2/v2.1/authorize?response_type=code&client_id=1234567890" \
-    "&redirect_uri=https%3A%2F%2Fapp.example%2Fauth%2Fline%2Fcallback&scope=profile%20openid%20email" \
+    "&redirect_uri=https%3A%2F%2Fapp.example%2Fauth%2Fline%2Fcallback&scope=profile%20openid" \
     "&state=st&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
     client.authorize_url_for(attempt, BACK)
   )
   assert_equal("LINE", SpinelOauth::LineProvider.new("", "").provider_label)
+  assert_equal("profile openid email", SpinelOauth::LineProvider.new("", "", true).scope_text)
 end
 
 SpinelOauthTest.test "the token request, and the ID token sent to be verified" do

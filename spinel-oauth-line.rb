@@ -9,6 +9,13 @@ module SpinelOauth
   # own reading of that token: its verify endpoint checks the signature,
   # the channel and the expiry, and answers the token's claims.
   class LineProvider < Provider
+    # asks_email adds the email scope, which LINE lets a channel name only
+    # once its email address permission has been granted.
+    def initialize(client_id, client_secret, asks_email = false)
+      super(client_id, client_secret)
+      @asks_email = asks_email
+    end
+
     # @return [String]
     def provider_name = "line"
 
@@ -24,10 +31,9 @@ module SpinelOauth
     # @return [String]
     def profile_endpoint = "https://api.line.me/oauth2/v2.1/verify"
 
-    # openid gives the ID token, profile its name and picture. email works
-    # only for a channel whose email permission has been applied for.
+    # openid gives the ID token, profile its name and picture.
     # @return [String]
-    def scope_text = "profile openid email"
+    def scope_text = @asks_email ? "profile openid email" : "profile openid"
 
     # LINE takes the channel's id and secret in the form.
     # @return [HttpRequest]
@@ -47,7 +53,7 @@ module SpinelOauth
       HttpRequest.new("POST", profile_endpoint, body, { "Accept" => "application/json" })
     end
 
-    # email is missing when the person has none or declined it. LINE does
+    # email is missing unless it was asked for and the person has one. LINE does
     # not document whether it is confirmed: it is given as not verified.
     # @return [Profile]
     def read_profile(document)
